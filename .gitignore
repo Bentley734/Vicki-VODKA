@@ -1,0 +1,19 @@
+# Local build inputs, outputs, test data and runtime state
+/vodka/
+/out/
+/target/
+/mods/
+/Vicki-Love/
+/tooling/
+/.installer-test-*/
+*.zip
+*.zip.*
+*.exe
+*.pdb
+*.bin
+*.dll
+*.asi
+*.log
+*.ini
+*.partial
+*.json

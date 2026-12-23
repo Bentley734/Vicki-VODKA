@@ -1,0 +1,153 @@
+--- a/apps/larp/src/mods.rs
++++ b/apps/larp/src/mods.rs
+@@ -245,0 +246,5 @@
++            // Vicki Love 1.3.1 integration, 2026-12-23. The launcher's native
++            // mod switch controls both the visual DLL and its dialogue bank.
++            if dll.file_name().is_some_and(|n| n.eq_ignore_ascii_case("vicki-love.dll")) {
++                larp_hle::modules::apu::vicki::init();
++            }
+--- a/crates/larp-hle/src/modules/apu.rs
++++ b/crates/larp-hle/src/modules/apu.rs
+@@ -139 +139,37 @@
+-enum Decoder {
++// Vicki Love 1.3.1 integration (Apolinario), ported 2026-12-23.
++// Keep VODKA's own decoder for all streams and any unrecognized speech.
++pub mod vicki;
++
++struct Decoder {
++    original: Original,
++    speech: Option<Box<vicki::Stream>>,
++}
++
++impl Decoder {
++    fn new(rate: u32, channels: usize) -> Result<Self, String> {
++        let original = Original::new(rate, channels)?;
++        let speech = if rate == 48_000 && channels == 1 { vicki::Stream::new() } else { None };
++        Ok(Self { original, speech })
++    }
++
++    fn channels(&self) -> usize {
++        self.original.channels()
++    }
++
++    fn reset_state(&mut self) {
++        self.original.reset_state();
++        if self.speech.is_some() {
++            self.speech = vicki::Stream::new();
++        }
++    }
++
++    fn decode(&mut self, packet: &[u8], max_frames: usize, pcm: &mut [f32]) -> Result<usize, String> {
++        let n = self.original.decode(packet, max_frames, pcm)?;
++        if let Some(speech) = &mut self.speech {
++            speech.replace(packet, &mut pcm[..n]);
++        }
++        Ok(n)
++    }
++}
++
++enum Original {
+@@ -160 +196 @@
+-impl Decoder {
++impl Original {
+--- a/crates/larp-hle/Cargo.toml
++++ b/crates/larp-hle/Cargo.toml
+@@ -10,0 +11,2 @@
++kodecs-opus = "=0.2.0"
++sha2 = "=0.10.9"
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -108 +108,10 @@
+- "cpufeatures",
++ "cpufeatures 0.3.1",
++]
++
++[[package]]
++name = "block-buffer"
++version = "0.10.4"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "3078c7629b62d3f0439517fa394996acacc5cbc91c5a20d8c658e77abd503a71"
++dependencies = [
++ "generic-array",
+@@ -180,0 +190,9 @@
++version = "0.2.17"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "59ed5838eebb26a2bb2e58f6d5b5316989ae9d08bab10e0e6d103e656d1b0280"
++dependencies = [
++ "libc",
++]
++
++[[package]]
++name = "cpufeatures"
+@@ -185,0 +204,20 @@
++]
++
++[[package]]
++name = "crypto-common"
++version = "0.1.7"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "78c8292055d1c1df0cce5d180393dc8cce0abec0a7102adb6c7b1eef6016d60a"
++dependencies = [
++ "generic-array",
++ "typenum",
++]
++
++[[package]]
++name = "digest"
++version = "0.10.7"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "9ed9a281f7bc9b7576e61468ba615a66a5c8cfdff42420a70aa82701a3b1e292"
++dependencies = [
++ "block-buffer",
++ "crypto-common",
+@@ -215,0 +254,10 @@
++name = "generic-array"
++version = "0.14.7"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "85649ca51fd72272d7821adaf274ad91c288277713d9c18820d8499a7ff69e9a"
++dependencies = [
++ "typenum",
++ "version_check",
++]
++
++[[package]]
+@@ -240,0 +289,9 @@
++
++[[package]]
++name = "kodecs-opus"
++version = "0.2.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "bcb6d070dd0390efe9039ca41231c9802d09cda4178c12612795dad8f975cca3"
++dependencies = [
++ "thiserror",
++]
+@@ -328,0 +386 @@
++ "kodecs-opus",
+@@ -339,0 +398 @@
++ "sha2",
+@@ -642,0 +702,11 @@
++]
++
++[[package]]
++name = "sha2"
++version = "0.10.9"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a7507d819769d01a365ab707794a4084392c824f54a7a6a7862f8c3d0892b283"
++dependencies = [
++ "cfg-if",
++ "cpufeatures 0.2.17",
++ "digest",
+@@ -811,0 +882,6 @@
++name = "typenum"
++version = "1.20.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
++
++[[package]]
+@@ -827,0 +904,6 @@
++
++[[package]]
++name = "version_check"
++version = "0.9.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
