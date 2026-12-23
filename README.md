@@ -2,30 +2,33 @@
 
 Play as Vicki in Lucia’s place, keep Jason as himself, and open Vicki’s wardrobe with **RB + D-pad Right** or **F5**. The optional dialogue integration replaces recognized lines with Vicki’s voice.
 
-**[Download the Windows installer](https://github.com/Bentley734/Vicki-VODKA/releases/latest/download/Vicki-VODKA-Windows-x64.zip)** · [All releases](https://github.com/Bentley734/Vicki-VODKA/releases) · [Full build guide](BUILDING.md)
+**[Download the Windows installer](https://github.com/Bentley734/Vicki-VODKA/releases/latest/download/Vicki-VODKA-Windows-x64.zip)** · [All releases](https://github.com/Bentley734/Vicki-VODKA/releases) · [Developer guide](BUILDING.md)
 
-This is an unofficial integration for **Vicki Love 1.3.1** and **VODKA 0.9.1** on Windows x64. It assumes an existing, working VODKA installation and a compatible game build (1.0.2.1). The release contains an installer and a source patch. You supply your own runtime and game.
+**Full dialogue is ready to install in v1.1.0.** No compilation, VODKA source ZIP or developer tools are required. Start with a working copy of **VODKA 0.9.1 or 0.9.2 for Windows x64**, its original `vodka.exe` and game build 1.0.2.1. This is an unofficial integration for Vicki Love 1.3.1.
 
 ## Choose an install
 
-| Option | What you get | What you need |
+| Choose in `Install.cmd` | What you get | Core to select in VODKA |
 | --- | --- | --- |
-| **1 · Character and wardrobe** | Vicki’s appearance and outfits with the original voices | Stock VODKA 0.9.1 |
-| **2 · Full dialogue** | Character, wardrobe and converted speech | VODKA 0.9.1 plus its matching source ZIP and the [Windows build tools](BUILDING.md) |
+| **1 · Character and wardrobe** | Vicki’s appearance and outfits with the original voices | `vodka.exe` |
+| **2 · Full dialogue** | Character, wardrobe and Vicki’s voice for recognized dialogue | `vodka-vicki-0.9.1.exe` or `vodka-vicki-0.9.2.exe`, matching your installed version |
 
 Both options fetch the original **562 MB** [Vicki Love release from Apolinario](https://git.gtahub.st/Apolinario/vicki-love/releases/tag/v1.3.1). Setup verifies all seven parts and the combined ZIP against the [author’s checksums](https://git.gtahub.st/Apolinario/vicki-love/releases/download/v1.3.1/SHA256SUMS.txt). It extracts only the files needed for your choice. It never runs the VIctory launcher. You can also [use a ZIP you already have](#use-an-existing-download).
 
 ## Install on Windows
 
 1. Close the game. Back up your save and move other protagonist-swap mods out of the active mod folders.
-2. Download the installer above and **extract the entire ZIP** into a separate, writable folder such as `C:\Mods\Vicki`. Keep the scripts and the `port` folder together.
-3. For full dialogue, [prepare the source ZIP and tools](BUILDING.md) first. Otherwise, skip this step.
-4. Open **Install.cmd**. Choose **1** or **2**. A full build can take several minutes. Setup uses `%LOCALAPPDATA%\VODKA` by default. For a portable installation, use the [folder option below](#other-install-locations).
-5. In VODKA, open **Mods → Refresh**. Turn on **Native mods** and **vicki-love.dll**. Use just one copy, in `mods`. No VISE plugin or separate ViceHook installation is required.
-6. **Full dialogue only** — open **Settings → Launcher → Folders → VODKA core** and select `vodka-vicki.exe` beside the original `vodka.exe`. Use the stock core for option 1.
-7. Start normally from VODKA. Try the mod in a separate save slot first.
+2. Download **[Vicki-VODKA-Windows-x64.zip](https://github.com/Bentley734/Vicki-VODKA/releases/latest/download/Vicki-VODKA-Windows-x64.zip)** and extract the entire ZIP into a separate, writable folder. GitHub’s automatic **Source code** archives omit the prebuilt dialogue DLL.
+3. Open **Install.cmd** and choose **2** for full dialogue or **1** for visuals only. Setup uses `%LOCALAPPDATA%\VODKA` by default. For a portable installation, use the [folder option below](#other-install-locations).
+4. Open **Settings → Launcher → Folders → VODKA core** and select the core in the table above. **Upgrading from v1.0.0?** For full dialogue, switch from `vodka-vicki.exe` to the new versioned core.
+5. In your active VODKA profile, open **Mods → Refresh**. Turn on **Native mods** and **vicki-love.dll**. Keep one copy in `mods`. No VISE plugin or separate ViceHook installation is required.
+6. Launch the game from VODKA. Try the mod in a separate save slot first.
 
-The installer leaves the original executable, launcher settings, saves, cache and any existing VISE installation in place. It refuses to overwrite files with different content.
+Option 2 verifies the [stock executable’s SHA-256](BUILDING.md#supported-stock-cores), creates a separate core beside it and places `VickiDialogue-1.1.dll` there. Setup installs the voice bank in `Vicki-Love\audio\dialogue.bin`. It leaves the original executable, launcher settings and saves intact and refuses to overwrite files with different content.
+
+The scripts and dialogue DLL are unsigned. To check your download, compare `Get-FileHash .\Vicki-VODKA-Windows-x64.zip` in PowerShell with `SHA256SUMS.txt` on the [release page](https://github.com/Bentley734/Vicki-VODKA/releases/latest). If Windows blocks a downloaded script, review the extracted files and follow your PC’s script policy.
+
+If setup reports a conflict, back up the file it names and move that copy outside the mod folders before retrying. This includes `mods\vicki-love.dll.disabled` left by a previous installation.
 
 ## Controls and first launch
 
@@ -34,10 +37,10 @@ Hold **RB** and tap **D-pad Right** to open the wardrobe. **F5** also works, but
 | What to check | Where to look |
 | --- | --- |
 | Appearance and wardrobe | Look for `menu ready` in `mods\protagonist-swap.log` after loading into the game. |
-| Audio initialization | Look for `Vicki dialogue bank ready` in the VODKA launcher log. |
-| Voice matching | `Vicki replacements` counts matched audio frames. Some lines, including ambiguous matches, keep their original audio. |
+| Audio initialization | The bank starts loading on first audio. You’ll hear original voices until `Vicki dialogue bank ready` appears in `Vicki-Love\dialogue.log`. |
+| Voice matching | `Vicki replacements` in the same log counts matched audio frames. Unrecognized or ambiguous lines keep their original audio. |
 
-If you see Vicki but only hear the original voices, check that you chose option 2, selected the custom core and have `Vicki-Love\audio\dialogue.bin` in your VODKA folder. Option 1 intentionally keeps the original voices.
+If you only hear original voices after choosing option 2, check the selected core, active profile and dialogue log. Use VODKA’s default **libopus** decoder. If you set `LARP_OPUS` to `pure`, `opus-pure` or `0`, clear that override and restart the launcher.
 
 ## Other install locations
 
@@ -47,28 +50,27 @@ Open PowerShell in the extracted installer folder. Replace the example paths wit
 # Character and wardrobe in a portable VODKA folder
 .\Install-Vicki.ps1 -VisualOnly -VodkaDir 'D:\Apps\VODKA'
 
-# Full installation using your VODKA source archive
-.\Install-Vicki.ps1 -VodkaDir 'D:\Apps\VODKA' -SourceZip 'D:\Sources\vodka-0.9.1.zip'
+# Full dialogue in the same portable folder
+.\Install-Vicki.ps1 -VodkaDir 'D:\Apps\VODKA'
 ```
 
 ## Use an existing download
 
-Pass the **complete** original Vicki Love VIctory 1.3.1 archive, not a numbered part. This skips the Vicki download. Full builds may still need Cargo dependencies.
+To skip the Vicki download, pass the **complete** original Vicki Love VIctory 1.3.1 ZIP. If you have individual numbered parts, let the installer download and assemble the archive.
 
 ```powershell
 $zip = 'D:\Downloads\Vicki-Love-VIctory-1.3.1-Linux-Windows-x64.zip'
-.\Install-Vicki.ps1 -VisualOnly -VickiZip $zip
+.\Install-Vicki.ps1 -VickiZip $zip
 ```
 
-For full dialogue, omit `-VisualOnly` and follow [BUILDING.md](BUILDING.md). Add `-CheckOnly` to check the archive and destination without installing. A full check needs an existing local build. If the original server is down or a checksum fails, setup stops. Use a verified original ZIP or retry later.
+This installs full dialogue. Add `-VisualOnly` for the character and wardrobe alone or `-CheckOnly` to verify the files and destination without installing.
 
 ## Remove or update
 
 1. Before removing the character swap, follow the original mod’s advice. Set `mod = off` in `mods\protagonist-swap.ini`, save in a separate slot, and load that save once.
-2. Close the game. Select the original `vodka.exe` in the launcher **before updating or rolling back VODKA**. Disable `vicki-love.dll` in Mods.
-3. To uninstall, move the mod’s DLL (possibly renamed `vicki-love.dll.disabled`), `vodka-vicki.exe` and `Vicki-Love\audio\dialogue.bin` out of the VODKA folder. Keep your settings and logs if you want them. Character-only installs add just the DLL.
-
-The custom core targets 0.9.1. Recheck compatibility before using it with a different release.
+2. Close the game. Select the original `vodka.exe` in the launcher before removing the mod, updating VODKA or rolling back to an earlier version.
+3. To uninstall, disable `vicki-love.dll` in Mods and move `mods\vicki-love.dll` (possibly renamed `vicki-love.dll.disabled`) out of the VODKA folder. For full dialogue, also move the versioned Vicki core, `VickiDialogue-1.1.dll` and `Vicki-Love\audio\dialogue.bin`. Keep your settings and logs if you want them.
+4. After changing VODKA versions, check compatibility and run setup again. Select the core matching the new version.
 
 ## Credits and license
 

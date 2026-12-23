@@ -1,5 +1,14 @@
 //! Vicki Love 1.3.1 by Apolinario. Ported to VODKA 0.9.1 on 2026-12-23.
 //! Bank integrity and speech matching follow the original implementation.
+// The original source-build host uses tracing. The standalone DLL logs
+// in Vicki-Love beside the bank, without depending on the host's logger.
+#![allow(unexpected_cfgs)]
+#[cfg(feature = "standalone")]
+use crate::report;
+#[cfg(not(feature = "standalone"))]
+fn report(line: &str) {
+    tracing::info!("{line}");
+}
 #[path = "key.rs"]
 mod key;
 use key::RECORD;
@@ -12,15 +21,20 @@ static BANK: OnceLock<Bank> = OnceLock::new();
 static MATCHED: AtomicU64 = AtomicU64::new(0);
 pub fn init() {
     if let Err(err) = load() {
-        tracing::warn!("Vicki audio disabled: {err}");
+        report(&format!("Vicki audio disabled: {err}"));
     }
 }
 fn load() -> Result<(), String> {
     let dir = std::env::current_exe()
         .map_err(|e| e.to_string())?
         .with_file_name("Vicki-Love");
-    // VODKA calls init only on a successful load of the native visual mod.
-    let path = dir.join("audio/dialogue.bin");
+    // Each host checks for the native visual mod before starting this load.
+    BANK.set(read_bank(&dir.join("audio/dialogue.bin"))?)
+        .map_err(|_| "Audio already loaded")?;
+    report("Vicki dialogue bank ready");
+    Ok(())
+}
+fn read_bank(path: &std::path::Path) -> Result<Bank, String> {
     use sha2::{Digest, Sha256};
     if path.metadata().map_err(|e| e.to_string())?.len() != 624839336 {
         return Err("Incomplete Vicki dialogue bank".into());
@@ -31,11 +45,7 @@ fn load() -> Result<(), String> {
     {
         return Err("Incorrect Vicki dialogue bank".into());
     }
-    BANK.set(Bank::load(data)?)
-        .map_err(|_| "Audio already loaded")?;
-
-    tracing::info!("Vicki dialogue bank ready");
-    Ok(())
+    Bank::load(data)
 }
 struct Bank {
     data: Vec<u8>,
@@ -66,7 +76,9 @@ pub(crate) struct Stream {
 }
 impl Stream {
     pub(crate) fn new() -> Option<Box<Self>> {
-        let bank = BANK.get()?;
+        Self::with_bank(BANK.get()?)
+    }
+    fn with_bank(bank: &'static Bank) -> Option<Box<Self>> {
         let map = Mapping::family0(1).ok()?;
         Some(Box::new(Self {
             bank,
@@ -118,8 +130,12 @@ impl Stream {
         pcm.copy_from_slice(&frame[960 - pcm.len()..]);
         let count = MATCHED.fetch_add(1, Relaxed) + 1;
         if count == 1 || count % 1000 == 0 {
-            tracing::info!("Vicki replacements: {count}");
+            report(&format!("Vicki replacements: {count}"));
         }
         true
     }
 }
+
+#[cfg(all(test, feature = "standalone"))]
+#[path = "../dialogue/bank_tests.rs"]
+pub(crate) mod bank_tests;

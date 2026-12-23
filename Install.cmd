@@ -1,13 +1,15 @@
 @echo off
 setlocal DisableDelayedExpansion
 pushd "%~dp0" || exit /b 1
-echo Vicki-VODKA 1.0.0 for VODKA 0.9.1
+echo Vicki-VODKA 1.1.0 for VODKA 0.9.1 and 0.9.2
 echo.
 echo   1   Character and wardrobe only. Keep the original voices.
-echo   2   Full dialogue. Requires the source ZIP and build tools in BUILDING.md.
+echo   2   Character, wardrobe and full dialogue. No build tools needed.
 echo   Q   Quit
 echo.
 echo Setup downloads 562 MB from the original Vicki Love release on git.gtahub.st.
+echo Option 2 creates a separate core from your copy of vodka.exe.
+echo Your original core and launcher settings stay in place.
 choice /c 12Q /n /m "Choose 1, 2 or Q: "
 if errorlevel 3 goto quit
 if errorlevel 2 goto full

@@ -1,62 +1,87 @@
-# Full dialogue build
+# Vicki-VODKA developer guide
 
-The stock runner loads the character DLL. It has no input for Vicki's speech bank. The patch adds a small step to its mono decoder so that matched frames can be replaced before mixing. Compilation takes place on your PC. To skip compilation and keep the original voices, use `Install.cmd` option 1.
+**Installing full dialogue?** Download the [Windows release ZIP](https://github.com/Bentley734/Vicki-VODKA/releases/latest/download/Vicki-VODKA-Windows-x64.zip) and choose **2** in `Install.cmd`. It includes the compiled dialogue DLL. Follow the [install guide](README.md#install-on-windows) for launcher settings.
 
-## Windows x64 prerequisites
+## Supported stock cores
 
-- A working VODKA 0.9.1 installation and your own unmodified **VODKA 0.9.1 source ZIP**. The source ZIP contains `vodka/Cargo.toml`. A Windows runtime ZIP containing only binaries cannot be used for a build.
-- [Rust via rustup](https://rustup.rs/) with the MSVC target. The source tree pins Rust 1.98.1. If you use rustup, it can download the pinned toolchain on the first build.
-- [Visual Studio Build Tools](https://visualstudio.microsoft.com/downloads/) with Desktop development with C++, the x64 MSVC tools and a recent Windows SDK. Include the DirectX Shader Compiler (`dxc.exe`). Set the `DXC` environment variable to its full path if auto-detection fails.
-- A writable working directory outside your game and installed VODKA folders. Keep the path short and allow several GB for build outputs. Internet access is needed for uncached Rust dependencies and the original Vicki archive.
+For full dialogue, [Install-Vicki.ps1](Install-Vicki.ps1) uses [New-VickiCore.ps1](New-VickiCore.ps1) to create a versioned copy of the user’s Windows x64 core with support for `VickiDialogue-1.1.dll`. Setup requires an exact match for one of these stock executables and leaves `vodka.exe` intact.
 
-The exact upstream source ZIP used during testing has SHA-256
+| VODKA | Stock `vodka.exe` SHA-256 | Local output |
+| --- | --- | --- |
+| 0.9.1 | `b9df5fb8354f0c940c2549e86c330996f026f0b571927f3e58c8b7a2148aa346` | `vodka-vicki-0.9.1.exe` |
+| 0.9.2 | `286fd48de30c2ee1638cfd88cf37002e3e44a0b69317090cfb2f46845283426d` | `vodka-vicki-0.9.2.exe` |
+
+To check a default installation in PowerShell, run
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath "$env:LOCALAPPDATA\VODKA\vodka.exe"
+```
+
+If the hash differs, check the selected installation and the original executable. Full dialogue uses the default libopus decoder. Leave `LARP_OPUS` unset. The DLL loads the bank on first audio and records initialization and matches in `Vicki-Love\dialogue.log`.
+
+## Build just the dialogue DLL
+
+GitHub’s automatic source archives contain the [Rust project](dialogue/Cargo.toml). To build and test it, install [Rust via rustup](https://rustup.rs/) for `x86_64-pc-windows-msvc` and the [MSVC build tools](https://visualstudio.microsoft.com/downloads/) with the x64 linker and Windows SDK. Run [Build-Dialogue.ps1](Build-Dialogue.ps1) from the repository root in PowerShell.
+
+```powershell
+.\Build-Dialogue.ps1 -Test
+```
+
+This builds `bin\VickiDialogue-1.1.dll` independently of VODKA. Cargo needs internet access for any dependencies missing from its cache. Add `-Offline` to use a populated cache. Add `-Bank 'D:\VODKA\Vicki-Love\audio\dialogue.bin'` to verify the original bank and decode 4,096 frames. The other tests use synthetic audio.
+
+The release installer pins the shipped DLL digest. A local rebuild with different tools can produce a different digest. For your own reviewed build, compare the SHA-256 printed by the build script with the `$dllHash` value in your local `Install-Vicki.ps1` and update that value if needed. Keep the original stock executable and bank hashes unchanged.
+
+## How the Windows release works
+
+[New-VickiCore.ps1](New-VickiCore.ps1) checks the input hash, prepares a separate copy in memory and checks its output hash. It links the two libopus float decode calls to the dialogue DLL and exports the existing decoder for that DLL. The DLL calls the original decoder first and only substitutes matching 48 kHz mono frames. The stock executable stays on disk, and the installer leaves the launcher’s core selection to the player.
+
+| Version | Generated core SHA-256 |
+| --- | --- |
+| 0.9.1 | `b10ceee12a81dc0292f0a656e82e7543efdb1adefda19f1d9f8b16855098c79e` |
+| 0.9.2 | `7b7b7da00c0c6b980193596774c20a81ea43d83befab45a1243f9141e3692d36` |
+
+The [dialogue adapter](dialogue/lib.rs) relies on the libopus layout in these specific Windows builds. Adding another release requires validating the decoder layout, call sites and generated file before publishing a new installer.
+
+## Optional legacy build for VODKA 0.9.1
+
+The original source integration is still available for developers who want to compile a complete core. It requires a working VODKA 0.9.1 installation, the MSVC tools above, Rust 1.98.1, the DirectX Shader Compiler (`dxc.exe`) and several GB of working space. Set `DXC` to the compiler’s full path if auto-detection fails.
+
+Supply your own original **VODKA 0.9.1 source ZIP** containing `vodka/Cargo.toml`. The build verifies the archive against this SHA-256 before extraction.
 
 ```text
 b02c0efb26a5dcbdfb31e4a00b5b210f41729559ce5d197c7f51d90c705fa7c6
 ```
 
-The installer verifies this before extraction. Different source revisions or repacked archives stop the build.
-
-## Install with dialogue
-
-Place your source ZIP beside `Install.cmd` as `vodka-0.9.1.zip` and choose option 2. Alternatively, open PowerShell in the extracted release folder and pass the ZIP path directly.
+Use `-SourceZip` to select the legacy build and supply the source archive in one step. Use `-FromSource` to select this mode with an existing local build.
 
 ```powershell
 .\Install-Vicki.ps1 -SourceZip 'D:\Sources\vodka-0.9.1.zip'
 ```
 
-The build uses a separate `vodka\` source folder and writes a new core plus its checksum under `out\`. Installation then downloads the original Vicki archive and adds three files to the selected VODKA installation.
+The build uses a separate `vodka\` source folder and writes the core and checksum under `out\`. For this legacy installation only, select **vodka-vicki.exe** in **Settings → Launcher → Folders → VODKA core**. Enable **Native mods** and **vicki-love.dll** in the active profile. Look for `Vicki dialogue bank ready` and `Vicki replacements` in the **VODKA launcher log**.
 
-```text
-vodka-vicki.exe
-mods\vicki-love.dll
-Vicki-Love\audio\dialogue.bin
-```
+### Test the legacy core separately
 
-In **Settings → Launcher → Folders → VODKA core**, select `vodka-vicki.exe`. Keep **Native mods** and **vicki-love.dll** enabled. The core activates the speech bank after the visual DLL loads. Disabling the DLL in the launcher switches both parts off on the next launch.
-
-## Build and test separately
-
-These commands are for a fresh checkout or extracted release. The build script alone never installs files into VODKA.
+Run this command from a fresh checkout or extracted release to build and test without installing anything into VODKA.
 
 ```powershell
 .\Build.ps1 -SourceZip 'D:\Sources\vodka-0.9.1.zip' -Test
 ```
 
-After the first build, omit `-SourceZip` to reuse the local source tree. Use a fresh directory if you want to reapply the patch from scratch. Use `-Offline` with `Build.ps1` only after caching the toolchain and crates.
+After the first build, omit `-SourceZip` to reuse the local source tree. Use a fresh directory to reapply the patch from scratch. Use `-Offline` with `Build.ps1` only after caching the toolchain and crates.
 
-`-Test` runs VODKA's loader and audio processing tests. To run the two additional checks, copy your verified bank into `out\Vicki-Love\audio\dialogue.bin` and run `.\Build.ps1 -Test` again. The checks load the bank, verify fallback for silence and unsupported frames, and decode 4,096 frames. They do not start the game or test every spoken line.
+`-Test` runs VODKA’s loader and audio processing tests. To run two additional checks, copy your verified bank to `out\Vicki-Love\audio\dialogue.bin` and run `.\Build.ps1 -Test` again. These checks load the bank, verify fallback for silence and unsupported frames, and decode 4,096 frames without starting the game.
 
-To check before installing from an existing Vicki download, run the following after building.
+To check the legacy installation against an existing Vicki download after building, run
 
 ```powershell
-.\Install-Vicki.ps1 -CheckOnly -VickiZip 'D:\Downloads\Vicki-Love-VIctory-1.3.1-Linux-Windows-x64.zip'
+.\Install-Vicki.ps1 -FromSource -CheckOnly -VickiZip 'D:\Downloads\Vicki-Love-VIctory-1.3.1-Linux-Windows-x64.zip'
 ```
 
 ## Source and integrity
 
-- [port/vicki.patch](port/vicki.patch) contains the loader and decoder changes plus dependency pins. It applies only to the verified local source archive.
-- [port/vicki.rs](port/vicki.rs) and [port/key.rs](port/key.rs) are based on [Apolinario's published Vicki Love 1.3.1 source](https://git.gtahub.st/Apolinario/vicki-love/releases/download/v1.3.1/Vicki-Love-VIctory-1.3.1-Source.zip). The integration was adapted on 2026-12-23 to initialize on VODKA's successful native DLL load.
-- The decoder retains the original audio for unrecognized and ambiguous matches. The original bank must contain 624,839,336 bytes and pass SHA-256 validation.
-- [Get-VickiArchive.ps1](Get-VickiArchive.ps1) uses the original author's HTTPS release URLs. [Install-Vicki.ps1](Install-Vicki.ps1) checks the assembled ZIP and extracted contents. The build uses the locked Cargo dependency set.
-- Keep local builds, game data, logs, installation paths and original archives out of commits. Only publish the standalone integration. See [credits and license](README.md#credits-and-license).
+- [port/vicki.patch](port/vicki.patch) contains the legacy loader and decoder changes plus dependency pins. It applies only to the verified local source archive.
+- [port/vicki.rs](port/vicki.rs) and [port/key.rs](port/key.rs) are based on [Apolinario’s published Vicki Love 1.3.1 source](https://git.gtahub.st/Apolinario/vicki-love/releases/download/v1.3.1/Vicki-Love-VIctory-1.3.1-Source.zip).
+- The decoder retains the original audio for unrecognized and ambiguous matches. The bank must contain 624,839,336 bytes and pass SHA-256 validation.
+- [Get-VickiArchive.ps1](Get-VickiArchive.ps1) uses the original author’s HTTPS release URLs. [Install-Vicki.ps1](Install-Vicki.ps1) checks the assembled ZIP and extracted contents.
+- Keep local builds, game data, logs, installation paths and original archives out of commits. See [credits and license](README.md#credits-and-license).
