@@ -6,6 +6,8 @@ Play as Vicki in Lucia’s place, keep Jason as himself, and open Vicki’s ward
 
 **Full dialogue is ready to install in v1.1.0.** No compilation, VODKA source ZIP or developer tools are required. Start with a working copy of **VODKA 0.9.1 or 0.9.2 for Windows x64**, its original `vodka.exe` and game build 1.0.2.1. This is an unofficial integration for Vicki Love 1.3.1.
 
+For the separate **LarpMoreBetter 0.8.1** integration, see the [LMB source and setup guide](windows-ports/lmb/README.md). The [Windows build notes](windows-ports/BUILD.md) also cover the upstream installer wrappers and offline tests.
+
 ## Choose an install
 
 | Choose in `Install.cmd` | What you get | Core to select in VODKA |

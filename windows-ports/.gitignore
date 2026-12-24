@@ -1,0 +1,6 @@
+/lmb/build/
+/lmb/dialogue/target/
+/victory/vicki-*/
+/victory/*.zip.*
+*.obj
+*.lib

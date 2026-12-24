@@ -1,0 +1,19 @@
+[package]
+name = "vicki-dialogue"
+version = "1.0.0"
+license = "GPL-3.0-or-later"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+path = "lib.rs"
+
+[dependencies]
+kodecs-opus = "=0.2.0"
+sha2 = "=0.10.9"
+
+[profile.release]
+strip = "symbols"
+lto = "thin"
+codegen-units = 1

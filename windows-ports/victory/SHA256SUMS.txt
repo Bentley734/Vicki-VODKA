@@ -1,0 +1,11 @@
+8d79bde85079ac71351958f49fc4b3ef0e8b5e10d67c01db6c7ef4ca3af36880  Vicki-Love-VIctory-1.3.1-Linux-Windows-x64.zip
+d21b2c5a4fc5119c0cf7d72f7ac049b3a585e2392fd64e945636e2c9c45bb516  Vicki-Love-VIctory-1.3.1-Source.zip
+298c8fd39306ab282aefb4f0626309e5c2b12ac61b9f7cf66a3427ec95fea72a  Vicki-Love-VIctory-1.3.1-Linux-Windows-x64.zip.001
+7a78c5b60d212625f82b1c0948bf122b4594440e468a3378adeadded9475e2b6  Vicki-Love-VIctory-1.3.1-Linux-Windows-x64.zip.002
+7196ed37e61e52e380db93c889b817c3150cccc07ec8d5e2b9964dd0a65b3589  Vicki-Love-VIctory-1.3.1-Linux-Windows-x64.zip.003
+861870fd50d9dff9ab87ffaae35be0bee4dda20ed8d1f3cb298016ae25c5a875  Vicki-Love-VIctory-1.3.1-Linux-Windows-x64.zip.004
+b636eb2f581d444acc15cca2ccbf9c24522881d14b03f81b269af9857ecd65d2  Vicki-Love-VIctory-1.3.1-Linux-Windows-x64.zip.005
+02436cdaf8ccf82789b34698771ec1f96ecbe6affd9db651f29d4c5198f29295  Vicki-Love-VIctory-1.3.1-Linux-Windows-x64.zip.006
+46eef3bc9bea00aa6a808c6ad6e07d6fea1c79dc39c34c556bcef32197e909b9  Vicki-Love-VIctory-1.3.1-Linux-Windows-x64.zip.007
+ee11aa19c0f671bee4d2dd858b666834fcf20456759dc4182338584870d8d21b  Download-Linux.sh
+a7ea5718fc7c4f49ff44909434e3017410000179d0b5a2bf0cdce2c44f96296f  Download-Windows.cmd
