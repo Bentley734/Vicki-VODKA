@@ -4,6 +4,10 @@ These are Bentley734's LMB and VODKA contributions to [Apolinario's Vicki Love](
 
 Use this directory (`windows-ports`) as the working directory for the commands below. Keep the included shared `pengvin/src/key.rs` next to the port trees. For the optional LMB plugin, Rust must support edition 2024. The character, dialogue bank and stock runtimes are external inputs. Binary output and installation state are excluded.
 
+## Vodka-Continued 1.1.1 on Windows x64
+
+Follow the [VickiVoice build and offline tests](continued/BUILD.md) for the stock runner.
+
 ## LarpMoreBetter 0.8.1 on Windows x64
 
 The [LMB installer](lmb/README.md) uses the 1.3.1 character DLL directly. The optional dialogue plugin runs through VISE. Building the plugin needs Git, stable Rust with the Windows x64 MSVC target and Visual Studio Build Tools with Desktop development with C++ and a Windows SDK.

@@ -1,0 +1,19 @@
+[package]
+name = "vicki-matcher"
+version = "0.1.0"
+license = "GPL-3.0-or-later"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+
+[features]
+test-fixture = []
+
+[dependencies]
+kodecs-opus = "=0.2.0"
+sha2 = "=0.10.9"
+
+[profile.release]
+panic = "unwind"

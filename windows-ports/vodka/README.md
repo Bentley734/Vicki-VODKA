@@ -1,5 +1,7 @@
 # Vicki Love for VODKA on Windows
 
+**Using Vodka-Continued 1.1.1?** Follow the [stock runner guide](../continued/README.md). The installer below is for legacy VODKA.
+
 Use Vicki Love 1.3.1 with **VODKA 0.9.1 or 0.9.2 for Windows x64** and game build **1.0.2.1**. Vicki takes Lucia’s place and Jason stays himself. The character and wardrobe run on the stock core. Vicki’s voice requires a separate dialogue adapter.
 
 ## Get the original ZIP
